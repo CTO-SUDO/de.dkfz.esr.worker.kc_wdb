@@ -1,0 +1,600 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>de.dkfz.esr.worker</groupId>
+    <artifactId>kc_wdb</artifactId>
+    <packaging>war</packaging>
+    <version>1.3.2-pub</version>
+    <name>KC WDB Worker</name>
+    <description>KC WDB Worker</description>
+
+    <parent>
+        <artifactId>parent</artifactId>
+        <groupId>de.dkfz.esr</groupId>
+        <version>1.1.3-pub</version>
+    </parent>
+
+    <properties>
+        <kc_dto.version>1.3.3-pub</kc_dto.version>
+        <transmissionlibrary.version>1.2.0-pub</transmissionlibrary.version>
+        <maven.compiler.source>1.8</maven.compiler.source>
+        <maven.compiler.target>1.8</maven.compiler.target>
+    </properties>
+
+    <profiles>
+        <profile>
+            <id>my-own-props</id>
+            <activation>
+                <file>
+                    <exists>C:\ProgramData\KC_WDB\wdb_pom.properties</exists>
+                </file>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>properties-maven-plugin</artifactId>
+                        <version>1.1.0</version>
+                        <executions>
+                            <execution>
+                                <phase>initialize</phase>
+                                <goals>
+                                    <goal>read-project-properties</goal>
+                                </goals>
+                                <configuration>
+                                    <files>
+                                        <file>C:\ProgramData\KC_WDB\wdb_pom.properties</file>
+                                    </files>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.jooq</groupId>
+                        <artifactId>jooq-codegen-maven</artifactId>
+                        <version>${version.jooq}</version>
+
+                        <!-- The plugin should hook into the generate goal. Uncomment to generate on every install-->
+                        <executions>
+                            <execution>
+                                <id>bockbase</id>
+                                <phase>generate-sources</phase>
+                                <goals>
+                                    <goal>generate</goal>
+                                </goals>
+                                <configuration>
+
+                                    <skip>false</skip>
+                                    <!-- JDBC connection parameters -->
+                                    <jdbc>
+                                        <driver>org.postgresql.Driver</driver>
+                                        <url>${database.bockbase.url}</url>
+                                        <user>${database.bockbase.user}</user>
+                                        <password>${database.bockbase.password}</password>
+                                    </jdbc>
+
+                                    <!-- Generator parameters -->
+                                    <generator>
+                                        <database>
+                                            <name>org.jooq.meta.postgres.PostgresDatabase</name>
+                                            <includes>.*</includes>
+                                            <excludes/>
+                                            <schemata>
+                                                <schema>
+                                                    <inputSchema>${database.bockbase.schema}
+                                                    </inputSchema>
+                                                </schema>
+                                            </schemata>
+                                            <forcedTypes>
+                                                <forcedType>
+                                                    <userType>
+                                                        de.dkfz.esr.kc_dto.expressionbuilder.DrugExpressionLevel1
+                                                    </userType>
+                                                    <binding>
+                                                        de.dkfz.esr.worker.masterwdb.jsonBindings.DrugExpressionJSONGsonBinding
+                                                    </binding>
+                                                    <includeExpression>.*drug_expression
+                                                    </includeExpression>
+                                                </forcedType>
+                                                <forcedType>
+                                                    <enumConverter>true</enumConverter>
+                                                    <includeExpression>.*biomarker_type
+                                                    </includeExpression>
+                                                    <userType>
+                                                        de.dkfz.esr.kc_dto.enums.BiomarkerDataTypeEnum
+                                                    </userType>
+                                                </forcedType>
+                                            </forcedTypes>
+                                        </database>
+                                        <generate>
+                                            <deprecated>false</deprecated>
+                                            <indentation></indentation>
+                                            <newline>\r\n</newline>
+                                            <pojos>true</pojos>
+                                            <daos>true</daos>
+                                        </generate>
+                                        <target>
+                                            <packageName>
+                                                de.dkfz.esr.worker.masterwdb.jooq.mateo_db
+                                            </packageName>
+                                            <directory>./src/main/java</directory>
+                                        </target>
+                                    </generator>
+                                </configuration>
+                            </execution>
+
+                            <execution>
+                                <id>civic</id>
+                                <phase>generate-sources</phase>
+                                <goals>
+                                    <goal>generate</goal>
+                                </goals>
+                                <configuration>
+
+                                    <skip>true</skip>
+                                    <!-- JDBC connection parameters -->
+                                    <jdbc>
+                                        <driver>org.postgresql.Driver</driver>
+                                        <url>${database.civic.url}</url>
+                                        <user>${database.civic.user}</user>
+                                        <password>${database.civic.password}</password>
+                                    </jdbc>
+
+                                    <!-- Generator parameters -->
+                                    <generator>
+                                        <database>
+                                            <name>org.jooq.meta.postgres.PostgresDatabase</name>
+                                            <includes>.*</includes>
+                                            <excludes></excludes>
+                                            <inputSchema>${database.civic.schema}</inputSchema>
+                                        </database>
+                                        <generate>
+                                            <deprecated>false</deprecated>
+                                            <indentation></indentation>
+                                            <newline>\r\n</newline>
+                                            <pojos>true</pojos>
+                                            <daos>true</daos>
+                                        </generate>
+                                        <target>
+                                            <packageName>de.dkfz.esr.worker.masterwdb.jooq.civic
+                                            </packageName>
+                                            <directory>./src/main/java</directory>
+                                        </target>
+                                    </generator>
+                                </configuration>
+                            </execution>
+
+                            <execution>
+                                <id>ensembl</id>
+                                <phase>generate-sources</phase>
+                                <goals>
+                                    <goal>generate</goal>
+                                </goals>
+                                <configuration>
+
+                                    <skip>true</skip>
+                                    <!-- JDBC connection parameters -->
+                                    <jdbc>
+                                        <driver>org.postgresql.Driver</driver>
+                                        <url>${database.ensembl.url}</url>
+                                        <user>${database.ensembl.user}</user>
+                                        <password>${database.ensembl.password}</password>
+                                    </jdbc>
+
+                                    <!-- Generator parameters -->
+                                    <generator>
+                                        <database>
+                                            <name>org.jooq.meta.postgres.PostgresDatabase</name>
+                                            <includes>.*</includes>
+                                            <excludes></excludes>
+                                            <inputSchema>${database.ensembl.schema}</inputSchema>
+                                        </database>
+                                        <generate>
+                                            <deprecated>false</deprecated>
+                                            <indentation></indentation>
+                                            <newline>\r\n</newline>
+                                            <pojos>true</pojos>
+                                            <daos>true</daos>
+                                        </generate>
+                                        <target>
+                                            <packageName>de.dkfz.esr.worker.masterwdb.jooq.ensembl
+                                            </packageName>
+                                            <directory>./src/main/java</directory>
+                                        </target>
+                                    </generator>
+                                </configuration>
+                            </execution>
+
+                            <execution>
+                                <id>custom</id>
+                                <phase>generate-sources</phase>
+                                <goals>
+                                    <goal>generate</goal>
+                                </goals>
+                                <configuration>
+
+                                    <skip>true</skip>
+                                    <!-- JDBC connection parameters -->
+                                    <jdbc>
+                                        <driver>org.postgresql.Driver</driver>
+                                        <url>${database.custom.url}</url>
+                                        <user>${database.custom.user}</user>
+                                        <password>${database.custom.password}</password>
+                                    </jdbc>
+
+                                    <!-- Generator parameters -->
+                                    <generator>
+                                        <database>
+                                            <name>org.jooq.meta.postgres.PostgresDatabase</name>
+                                            <includes>.*</includes>
+                                            <excludes></excludes>
+                                            <inputSchema>${database.custom.schema}</inputSchema>
+                                        </database>
+                                        <generate>
+                                            <deprecated>false</deprecated>
+                                            <indentation></indentation>
+                                            <newline>\r\n</newline>
+                                            <pojos>true</pojos>
+                                            <daos>true</daos>
+                                        </generate>
+                                        <target>
+                                            <packageName>de.dkfz.esr.worker.masterwdb.jooq.custom
+                                            </packageName>
+                                            <directory>./src/main/java</directory>
+                                        </target>
+                                    </generator>
+                                </configuration>
+                            </execution>
+
+                            <execution>
+                                <id>oncokb</id>
+                                <phase>generate-sources</phase>
+                                <goals>
+                                    <goal>generate</goal>
+                                </goals>
+                                <configuration>
+
+                                    <skip>true</skip>
+                                    <!-- JDBC connection parameters -->
+                                    <jdbc>
+                                        <driver>org.postgresql.Driver</driver>
+                                        <url>${database.oncokb.url}</url>
+                                        <user>${database.oncokb.user}</user>
+                                        <password>${database.oncokb.password}</password>
+                                    </jdbc>
+
+                                    <!-- Generator parameters -->
+                                    <generator>
+                                        <database>
+                                            <name>org.jooq.meta.postgres.PostgresDatabase</name>
+                                            <includes>.*</includes>
+                                            <excludes></excludes>
+                                            <inputSchema>${database.oncokb.schema}</inputSchema>
+                                        </database>
+                                        <generate>
+                                            <deprecated>false</deprecated>
+                                            <indentation></indentation>
+                                            <newline>\r\n</newline>
+                                            <pojos>true</pojos>
+                                            <daos>true</daos>
+                                        </generate>
+                                        <target>
+                                            <packageName>de.dkfz.esr.worker.masterwdb.jooq.oncokb
+                                            </packageName>
+                                            <directory>./src/main/java</directory>
+                                        </target>
+                                    </generator>
+                                </configuration>
+                            </execution>
+
+                            <execution>
+                                <id>oncokb_api</id>
+                                <phase>generate-sources</phase>
+                                <goals>
+                                    <goal>generate</goal>
+                                </goals>
+                                <configuration>
+
+                                    <skip>true</skip>
+                                    <!-- JDBC connection parameters -->
+                                    <jdbc>
+                                        <driver>org.postgresql.Driver</driver>
+                                        <url>${database.oncokb_api.url}</url>
+                                        <user>${database.oncokb_api.user}</user>
+                                        <password>${database.oncokb_api.password}</password>
+                                    </jdbc>
+
+                                    <!-- Generator parameters -->
+                                    <generator>
+                                        <database>
+                                            <name>org.jooq.meta.postgres.PostgresDatabase</name>
+                                            <includes>.*</includes>
+                                            <excludes></excludes>
+                                            <inputSchema>${database.oncokb_api.schema}</inputSchema>
+                                        </database>
+                                        <generate>
+                                            <deprecated>false</deprecated>
+                                            <indentation></indentation>
+                                            <newline>\r\n</newline>
+                                            <pojos>true</pojos>
+                                            <daos>true</daos>
+                                        </generate>
+                                        <target>
+                                            <packageName>
+                                                de.dkfz.esr.worker.masterwdb.jooq.oncokb_api
+                                            </packageName>
+                                            <directory>./src/main/java</directory>
+                                        </target>
+                                    </generator>
+                                </configuration>
+                            </execution>
+
+                            <execution>
+                                <id>reactome</id>
+                                <phase>generate-sources</phase>
+                                <goals>
+                                    <goal>generate</goal>
+                                </goals>
+                                <configuration>
+
+                                    <skip>true</skip>
+                                    <!-- JDBC connection parameters -->
+                                    <jdbc>
+                                        <driver>org.postgresql.Driver</driver>
+                                        <url>${database.reactome.url}</url>
+                                        <user>${database.reactome.user}</user>
+                                        <password>${database.reactome.password}</password>
+                                    </jdbc>
+
+                                    <!-- Generator parameters -->
+                                    <generator>
+                                        <database>
+                                            <name>org.jooq.meta.postgres.PostgresDatabase</name>
+                                            <includes>.*</includes>
+                                            <excludes></excludes>
+                                            <inputSchema>${database.reactome.schema}</inputSchema>
+                                        </database>
+                                        <generate>
+                                            <deprecated>false</deprecated>
+                                            <indentation></indentation>
+                                            <newline>\r\n</newline>
+                                            <pojos>true</pojos>
+                                            <daos>true</daos>
+                                        </generate>
+                                        <target>
+                                            <packageName>
+                                                de.dkfz.esr.worker.masterwdb.jooq.reactome
+                                            </packageName>
+                                            <directory>./src/main/java</directory>
+                                        </target>
+                                    </generator>
+                                </configuration>
+                            </execution>
+
+                            <execution>
+                                <id>jax</id>
+                                <phase>generate-sources</phase>
+                                <goals>
+                                    <goal>generate</goal>
+                                </goals>
+                                <configuration>
+
+                                    <skip>true</skip>
+                                    <!-- JDBC connection parameters -->
+                                    <jdbc>
+                                        <driver>org.postgresql.Driver</driver>
+                                        <url>${database.jax.url}</url>
+                                        <user>${database.jax.user}</user>
+                                        <password>${database.jax.password}</password>
+                                    </jdbc>
+
+                                    <!-- Generator parameters -->
+                                    <generator>
+                                        <database>
+                                            <name>org.jooq.meta.postgres.PostgresDatabase</name>
+                                            <includes>.*</includes>
+                                            <excludes></excludes>
+                                            <inputSchema>${database.jax.schema}</inputSchema>
+                                        </database>
+                                        <generate>
+                                            <deprecated>false</deprecated>
+                                            <indentation></indentation>
+                                            <newline>\r\n</newline>
+                                            <pojos>true</pojos>
+                                            <daos>true</daos>
+                                        </generate>
+                                        <target>
+                                            <packageName>de.dkfz.esr.worker.masterwdb.jooq.jax
+                                            </packageName>
+                                            <directory>./src/main/java</directory>
+                                        </target>
+                                    </generator>
+                                </configuration>
+                            </execution>
+                        </executions>
+
+                        <!-- Manage the plugin's dependency. In this example, we'll use a PostgreSQL database -->
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.postgresql</groupId>
+                                <artifactId>postgresql</artifactId>
+                                <version>${version.postgres}</version>
+                            </dependency>
+                        </dependencies>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+
+    <build>
+        <finalName>${project.artifactId}-${project.version}</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>buildnumber-maven-plugin</artifactId>
+                <version>1.4</version>
+                <executions>
+                    <execution>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>create</goal>
+                        </goals>
+                        <configuration>
+                            <doCheck>false</doCheck>
+                            <doUpdate>false</doUpdate>
+                            <shortRevisionLength>10</shortRevisionLength>
+                        </configuration>
+                    </execution>
+                </executions>
+                <configuration>
+                   <skip>true</skip>
+                    <doCheck>false</doCheck>
+                    <doUpdate>false</doUpdate>
+                    <shortRevisionLength>10</shortRevisionLength>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.8.1</version>
+                <configuration>
+                    <verbose>true</verbose>
+                    <fork>true</fork>
+                    <source>8</source>
+                    <target>8</target>
+                </configuration>
+            </plugin>
+        </plugins>
+        <resources>
+            <resource>
+                <directory>src/main/resources/properties</directory>
+                <filtering>true</filtering>
+            </resource>
+        </resources>
+    </build>
+
+    <dependencies>
+
+        <dependency>
+            <groupId>de.dkfz.esr</groupId>
+            <artifactId>transmissionlibrary</artifactId>
+            <version>${transmissionlibrary.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>de.dkfz.esr</groupId>
+            <artifactId>kc_dto</artifactId>
+            <version>${kc_dto.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>javax.servlet.jsp.jstl</groupId>
+            <artifactId>jstl-api</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>javax.ws.rs</groupId>
+            <artifactId>javax.ws.rs-api</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.apache.tomcat</groupId>
+            <artifactId>tomcat-jdbc</artifactId>
+        </dependency>
+
+
+
+        <dependency>
+            <groupId>javax.servlet</groupId>
+            <artifactId>javax.servlet-api</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.jboss.weld.servlet</groupId>
+            <artifactId>weld-servlet-shaded</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.glassfish.jersey.connectors</groupId>
+            <artifactId>jersey-apache-connector</artifactId>
+            <version>2.33</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.glassfish.jersey.core</groupId>
+            <artifactId>jersey-client</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.glassfish.jersey.containers</groupId>
+            <artifactId>jersey-container-servlet</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.glassfish.jersey.containers</groupId>
+            <artifactId>jersey-container-servlet-core</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.glassfish.jersey.inject</groupId>
+            <artifactId>jersey-hk2</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.glassfish.jersey.media</groupId>
+            <artifactId>jersey-media-json-jackson</artifactId>
+            <exclusions>
+                <exclusion>
+                    <artifactId>jakarta.activation-api</artifactId>
+                    <groupId>jakarta.activation</groupId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <dependency>
+            <groupId>org.glassfish</groupId>
+            <artifactId>javax.faces</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.apache.httpcomponents</groupId>
+            <artifactId>httpmime</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.glassfish.jersey.core</groupId>
+            <artifactId>jersey-common</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>javax.json</groupId>
+            <artifactId>javax.json-api</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.glassfish</groupId>
+            <artifactId>javax.json</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>compile</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.glassfish.jersey.security</groupId>
+            <artifactId>oauth2-client</artifactId>
+            <version>2.33</version>
+        </dependency>
+    </dependencies>
+    
+</project>
